@@ -2,51 +2,86 @@
 
 ## 1. Présentation du projet
 
-SecureCloud est une application web déployée sur Amazon Web Services (AWS), dans le cadre d'un mini-projet consacré au déploiement et à la sécurisation d'une application dans le cloud.
+SecureCloud est une application web déployée sur Amazon Web Services (AWS), dans le cadre d'un mini-projet académique consacré au déploiement et à la sécurisation d'une application dans le cloud.
 
-Le projet repose sur une architecture Docker composée d'un frontend, d'une API backend et d'une base de données.
+Le projet repose sur une architecture conteneurisée avec Docker. Il comprend une interface web (Frontend), une API Backend et une base de données MySQL.
 
-## 2. Objectifs
+L'objectif est de mettre en place une application accessible à distance tout en appliquant plusieurs mécanismes de sécurité au niveau de l'application, des conteneurs et de l'infrastructure cloud.
 
-- Déployer une application web sur une instance AWS EC2.
-- Mettre en place une communication HTTPS.
-- Sécuriser l'accès à l'application avec JWT.
-- Protéger les mots de passe par hachage.
+## 2. Objectifs du projet
+
+Les principaux objectifs sont :
+
+- Déployer une application web sur une instance Amazon EC2.
+- Configurer un accès sécurisé via HTTPS.
+- Mettre en place une authentification basée sur JWT.
+- Protéger les mots de passe grâce au hachage.
 - Gérer les rôles utilisateur et administrateur.
 - Isoler les services avec un réseau Docker privé.
-- Contrôler les accès réseau avec AWS Security Groups.
+- Protéger la base de données contre les accès directs depuis Internet.
+- Contrôler les accès réseau avec les AWS Security Groups.
+- Faciliter le déploiement et la gestion des services avec Docker Compose.
 
 ## 3. Technologies utilisées
 
 | Technologie | Utilisation |
 |---|---|
-| AWS EC2 | Hébergement |
-| Ubuntu Server | Système d'exploitation |
-| Docker | Conteneurisation |
-| Docker Compose | Orchestration |
-| Python / Flask | API backend |
+| Amazon Web Services (AWS) | Infrastructure cloud |
+| Amazon EC2 | Hébergement de l'application |
+| Ubuntu Server 24.04 | Système d'exploitation |
+| Docker | Conteneurisation des services |
+| Docker Compose | Orchestration des conteneurs |
+| Python | Langage du backend |
+| Flask | Développement de l'API REST |
 | Gunicorn | Serveur WSGI |
-| MySQL 8 | Base de données |
+| MySQL 8 | Gestion de la base de données |
 | Nginx | Serveur web et reverse proxy |
-| Let's Encrypt | Certificat HTTPS |
-| JWT | Authentification |
+| Let's Encrypt | Certificat SSL/TLS |
+| JWT | Authentification et gestion des sessions |
 | Werkzeug | Hachage des mots de passe |
+| Git / GitHub | Gestion du code source |
 
-## 4. Architecture
+## 4. Architecture du projet
 
-L'application comprend trois services :
+SecureCloud repose sur trois services principaux :
 
-- **Frontend :** page web statique servie par Nginx.
-- **API Backend :** application Flask exécutée avec Gunicorn.
-- **Base de données :** MySQL 8 pour stocker les utilisateurs.
+### 4.1 Frontend
 
-Les services communiquent à travers un réseau Docker privé.
+Le frontend est une interface web statique développée en HTML et servie par Nginx.
 
-Nginx reçoit les requêtes HTTP et HTTPS. Les requêtes HTTP sont redirigées vers HTTPS. Les requêtes destinées à `/api/` sont transmises à l'API Flask.
+Il permet à l'utilisateur d'interagir avec l'application et d'envoyer des requêtes à l'API Backend.
 
-La base de données MySQL n'est pas directement exposée sur Internet.
+### 4.2 Backend
 
-## 5. Fonctionnalités
+Le backend est développé avec Python et Flask.
+
+Il expose une API REST permettant notamment :
+- L'inscription des utilisateurs.
+- L'authentification.
+- La consultation du profil.
+- La gestion des accès administrateur.
+
+Gunicorn est utilisé pour exécuter l'application Flask.
+
+### 4.3 Base de données
+
+La base de données MySQL 8 assure le stockage des informations des utilisateurs.
+
+Elle est accessible uniquement depuis le réseau interne Docker et n'est pas directement exposée sur Internet.
+
+### 4.4 Communication entre les services
+
+Nginx joue le rôle de reverse proxy :
+- Il reçoit les requêtes HTTP et HTTPS.
+- Il redirige les requêtes HTTP vers HTTPS.
+- Il transmet les requêtes `/api/` au backend Flask.
+- Il sert les fichiers statiques du frontend.
+
+Les trois services communiquent à travers un réseau Docker privé.
+
+## 5. Fonctionnalités de l'application
+
+L'API propose les endpoints suivants :
 
 | Méthode | Endpoint | Description |
 |---|---|---|
@@ -54,90 +89,201 @@ La base de données MySQL n'est pas directement exposée sur Internet.
 | GET | `/api` | Point d'accueil de l'API |
 | POST | `/api/register` | Créer un compte utilisateur |
 | POST | `/api/login` | Authentifier un utilisateur |
-| GET | `/api/profile` | Consulter son profil avec un JWT valide |
+| GET | `/api/profile` | Consulter le profil avec un JWT valide |
 | GET | `/api/admin` | Accéder à une ressource réservée à l'administrateur |
 
-Les mots de passe sont stockés sous forme hachée. Les routes protégées nécessitent un token JWT valide. La route administrateur vérifie également le rôle associé au token.
+### Gestion des utilisateurs
+
+- Inscription avec un mot de passe respectant une longueur minimale.
+- Hachage des mots de passe avant leur stockage.
+- Authentification avec génération d'un token JWT.
+- Protection des routes nécessitant une authentification.
+- Vérification du rôle pour les accès administrateur.
 
 ## 6. Structure du projet
 
 ```text
-securecloud/
+SecureCloud/
+│
 ├── api/
 │   ├── app.py
 │   ├── Dockerfile
 │   └── requirements.txt
+│
 ├── frontend/
 │   └── index.html
+│
 ├── mysql/
 │   └── init.sql
+│
 ├── nginx/
 │   └── default.conf
+│
 ├── .env.example
 ├── .gitignore
 ├── docker-compose.yml
 └── README.md
+```
 
 ## 7. Installation et configuration
 
-### Prérequis
+### 7.1 Prérequis
 
+Avant de lancer le projet, il faut disposer de :
+
+- Git
 - Docker
 - Docker Compose
-- Git
-- Un environnement Linux ou une instance AWS EC2 Ubuntu
+- Un environnement Linux ou une instance AWS EC2 sous Ubuntu Server
+- Un nom de domaine pour la configuration HTTPS
 
-### Récupération du projet
+### 7.2 Récupération du projet
 
-Exécuter : `git clone URL_DU_DEPOT`
+Cloner le dépôt GitHub :
 
-Puis : `cd securecloud`
+```bash
+git clone https://github.com/Meryem2005/SecureCloud.git
+```
 
-### Configuration
+Accéder au répertoire :
 
-Créer le fichier `.env` à partir du modèle avec : `cp .env.example .env`
+```bash
+cd SecureCloud
+```
 
-Remplacer les valeurs fictives par des valeurs secrètes personnelles. Ne jamais publier `.env` sur GitHub.
+### 7.3 Configuration des variables d'environnement
 
-### Certificat HTTPS
+Créer le fichier `.env` à partir du modèle fourni :
 
-Le déploiement HTTPS nécessite un nom de domaine et un certificat Let's Encrypt configuré dans `/etc/letsencrypt`.
+```bash
+cp .env.example .env
+```
 
-### Lancement
+Modifier les valeurs dans `.env` avec des secrets personnels et sécurisés.
 
-Exécuter : `sudo docker compose up -d --build`
+Les variables concernent notamment :
+- Le mot de passe administrateur MySQL.
+- Le nom de la base de données.
+- Le compte applicatif MySQL.
+- Le mot de passe du compte applicatif.
+- Le secret utilisé pour signer les tokens JWT.
 
-Vérifier les conteneurs avec : `sudo docker compose ps`
+**Important :** le fichier `.env` contient des informations sensibles. Il ne doit jamais être publié sur GitHub.
 
-## 8. Mesures de sécurité
+### 7.4 Configuration HTTPS
 
-- HTTPS avec certificat Let's Encrypt.
-- Redirection HTTP vers HTTPS.
-- Authentification JWT.
-- Hachage des mots de passe.
-- Contrôle des rôles utilisateur et administrateur.
-- Réseau Docker privé.
-- Port MySQL non exposé sur Internet.
-- Filtrage réseau avec AWS Security Groups.
-- Variables sensibles conservées dans `.env`.
+Le projet utilise un certificat SSL/TLS délivré par Let's Encrypt.
 
-## 9. Tests réalisés
+Le certificat doit être configuré dans le répertoire :
 
-- Vérification de la disponibilité de l'API.
-- Inscription et connexion d'un utilisateur.
-- Accès au profil avec un token valide.
-- Refus d'accès sans token ou avec un token invalide.
-- Refus d'accès administrateur pour un utilisateur standard.
-- Autorisation d'accès administrateur avec le rôle approprié.
-- Vérification de la redirection HTTP vers HTTPS.
-- Vérification de l'état des conteneurs Docker.
+```text
+/etc/letsencrypt/live/securecloud-meryaicha.duckdns.org/
+```
 
-## 10. Déploiement
+Les fichiers utilisés par Nginx sont :
+- `fullchain.pem`
+- `privkey.pem`
 
-L'application est hébergée sur une instance Amazon EC2 sous Ubuntu Server.
+Le nom de domaine doit pointer vers l'adresse publique de l'instance EC2.
 
-Adresse du projet : https://securecloud-meryaicha.duckdns.org
+### 7.5 Lancement de l'application
+
+Construire les images et démarrer les services :
+
+```bash
+sudo docker compose up -d --build
+```
+
+Vérifier l'état des conteneurs :
+
+```bash
+sudo docker compose ps
+```
+
+Consulter les journaux :
+
+```bash
+sudo docker compose logs
+```
+
+## 8. Mesures de sécurité mises en place
+
+### 8.1 Sécurité des communications
+
+- Utilisation du protocole HTTPS.
+- Certificat SSL/TLS Let's Encrypt.
+- Redirection des requêtes HTTP vers HTTPS.
+
+### 8.2 Sécurité de l'authentification
+
+- Authentification basée sur JWT.
+- Expiration des tokens après une durée définie.
+- Hachage des mots de passe avec Werkzeug.
+- Protection des routes nécessitant une authentification.
+
+### 8.3 Gestion des autorisations
+
+- Distinction entre utilisateur standard et administrateur.
+- Vérification du rôle avant l'accès aux ressources administrateur.
+
+### 8.4 Sécurité de la base de données
+
+- MySQL n'est pas directement exposé sur Internet.
+- Communication avec la base de données via le réseau Docker privé.
+- Utilisation de variables d'environnement pour les identifiants.
+
+### 8.5 Sécurité de l'infrastructure AWS
+
+Les AWS Security Groups permettent de filtrer les connexions entrantes :
+
+| Port | Protocole | Utilisation |
+|---|---|---|
+| 22 | TCP | Accès SSH restreint |
+| 80 | TCP | Accès HTTP et redirection HTTPS |
+| 443 | TCP | Accès HTTPS |
+
+Le port MySQL 3306 n'est pas ouvert publiquement.
+
+## 9. Tests et vérifications réalisés
+
+Plusieurs tests ont été effectués pour vérifier le fonctionnement de l'application et ses mécanismes de sécurité.
+
+| Test | Résultat attendu |
+|---|---|
+| Vérification de l'API | Réponse HTTP 200 |
+| Accès au site web | Page accessible en HTTPS |
+| Inscription d'un utilisateur | Compte créé |
+| Connexion | Token JWT généré |
+| Accès au profil sans token | Accès refusé (401) |
+| Accès avec un token invalide | Accès refusé (401) |
+| Accès administrateur avec un compte standard | Accès refusé (403) |
+| Accès administrateur avec le rôle approprié | Accès autorisé (200) |
+| Redirection HTTP vers HTTPS | Redirection vérifiée |
+| Connexion entre API et MySQL | Connexion réussie |
+| État des conteneurs | Services opérationnels |
+
+## 10. Déploiement sur AWS
+
+L'application SecureCloud est hébergée sur une instance Amazon EC2 fonctionnant sous Ubuntu Server 24.04.
+
+Le déploiement utilise Docker Compose pour gérer les différents services.
+
+**Adresse de l'application :**
+
+https://securecloud-meryaicha.duckdns.org
+
+**Dépôt GitHub :**
+
+https://github.com/Meryem2005/SecureCloud
+
+## 11. Conclusion
+
+Ce projet a permis de mettre en pratique les principales étapes du déploiement d'une application web dans un environnement cloud.
+
+La solution SecureCloud combine la conteneurisation avec Docker, l'hébergement sur AWS EC2, la gestion des utilisateurs avec JWT, la protection des mots de passe, l'isolation des services et la sécurisation des communications avec HTTPS.
+
+Ce mini-projet constitue une mise en pratique des concepts de déploiement, d'administration et de sécurité des applications dans le cloud.
 
 ---
 
-Projet académique : SecureCloud
+**Projet académique : SecureCloud**
