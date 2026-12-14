@@ -1,0 +1,23 @@
+# Secrets et variables d'environnement
+.env
+.env.*
+!.env.example
+
+# Clés privées et certificats
+*.pem
+*.key
+*.crt
+certs/
+
+# Sauvegardes
+*.backup
+
+# Python
+__pycache__/
+*.py[cod]
+.venv/
+venv/
+.pytest_cache/
+
+# Logs
+*.log
